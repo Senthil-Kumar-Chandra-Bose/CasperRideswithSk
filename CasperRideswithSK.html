@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Casper Rides with SK</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Noto+Sans+Tamil:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF3F0;--card:#fff;--ink:#14261E;--mute:#5B6F65;--pine:#12372A;--amber:#F2B705;--line:#D3DED8;--on-pine:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1A14;--card:#152A21;--ink:#E8F1EC;--mute:#9DB3A8;--pine:#1F5A44;--line:#27433A}}
+:root[data-theme="dark"]{--bg:#0D1A14;--card:#152A21;--ink:#E8F1EC;--mute:#9DB3A8;--pine:#1F5A44;--line:#27433A}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Sora','Noto Sans Tamil',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5}
+main{max-width:440px;margin:0 auto;padding:14px 18px 40px}
+h1{font-size:1.7rem;line-height:1.2;margin:8px 0 6px;font-weight:800}
+h2{font-size:1.05rem;margin:0 0 4px;display:flow-root}
+p{margin:0 0 12px}
+.mute{color:var(--mute);font-size:.92rem}
+.hero{background:var(--pine);color:var(--on-pine);border-radius:18px;padding:22px 20px;margin-bottom:16px}
+.hero .mute{color:#C7DAD0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:6px}
+input{width:100%;font:inherit;font-size:1.4rem;font-weight:600;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-weight:600;padding:14px;border-radius:12px;border:0;cursor:pointer;margin-top:12px;background:var(--amber);color:#1A1500}
+.btn.alt{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.wa{background:#1FA855;color:#fff}
+.btn.ig{background:#C13584;color:#fff}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.hidden{display:none}
+.price{float:right;font-weight:800;margin-left:8px}
+ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:.92rem}
+li{margin-bottom:3px}
+.tick{width:46px;height:46px;border-radius:50%;background:var(--amber);color:#1A1500;display:grid;place-items:center;font-size:1.5rem;font-weight:800;margin-bottom:10px}
+.lang{display:flex;justify-content:flex-end;gap:6px;margin-bottom:10px}
+.lang button{font:inherit;font-size:.85rem;font-weight:600;padding:6px 14px;border-radius:20px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1A1500}
+@media (prefers-reduced-motion:no-preference){#thanks{animation:pop .35s ease-out}@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<main>
+<div class="lang">
+  <button id="l-en" type="button">English</button>
+  <button id="l-ta" type="button">தமிழ்</button>
+</div>
+
+<section id="pay">
+  <div class="hero">
+    <p class="mute" id="who"></p>
+    <h1>Casper Rides with SK</h1>
+    <p class="mute" data-t="sub"></p>
+  </div>
+  <div class="card">
+    <label for="amt" data-t="fare"></label>
+    <input id="amt" type="number" inputmode="decimal" min="1" placeholder="0">
+    <a id="upi" class="btn" href="#" data-t="payBtn"></a>
+    <button id="paid" class="btn alt" type="button" data-t="paid"></button>
+    <p class="mute" style="margin:12px 0 0" data-t="paidNote"></p>
+  </div>
+  <button id="skip" class="btn alt" type="button" data-t="skip"></button>
+</section>
+
+<section id="thanks" class="hidden">
+  <div class="hero">
+    <div class="tick" aria-hidden="true">✓</div>
+    <h1 data-t="thanks"></h1>
+    <p class="mute" data-t="thanksSub"></p>
+  </div>
+
+  <div class="card"><h2><span data-t="s1"></span> <span class="price" data-t="p1"></span></h2>
+    <p class="mute" data-t="s1d"></p><ul id="l1"></ul></div>
+
+  <div class="card"><h2><span data-t="s2"></span> <span class="price" data-t="p2"></span></h2>
+    <p class="mute" data-t="s2d"></p><ul id="l2"></ul></div>
+
+  <a id="wa" class="btn wa" href="#" data-t="wa"></a>
+  <a id="call" class="btn alt" href="#" data-t="call"></a>
+  <a id="ig" class="btn ig hidden" href="#" target="_blank" rel="noopener" data-t="ig"></a>
+  <button id="back" class="btn alt" type="button" data-t="back"></button>
+</section>
+</main>
+<script>
+// ===== EDIT THESE DETAILS =====
+var CFG = {
+  name: "Senthil Kumar C",
+  upi: "9789295013@upi",
+  phone: "919789295013",   // country code + number, no + or spaces
+  insta: "https://www.instagram.com/casperrideswithsk"                // paste your Instagram link here, e.g. "https://instagram.com/yourname"
+};
+// ==============================
+var T = {
+ en:{cap:"Your rider: ",sub:"Pay for your ride: enter the fare shown on your Rapido ride, then pay with any UPI app.",fare:"Fare in ₹",payBtn:"Pay with UPI",paid:"I’ve paid",
+  paidNote:"Your payment goes straight to SK. After paying, tap “I’ve paid” to see more services from SK.",skip:"See services only",
+  thanks:"Thank you, safe travels!",thanksSub:"SK also offers these services in and around Chennai.",
+  s1:"Acting driver for two-wheelers",p1:"from ₹250",s1d:"Had a long day or can’t ride? I ride your bike or scooter home safely.",
+  l1:["₹250 minimum for the first 5 km, then ₹20 per extra km","Night ride (10 PM to 6 AM): add 25%","Waiting: first 15 minutes free, then ₹100 per hour","Long-distance drops: small return-fare allowance, quoted before the trip","Your bike, your petrol. I only ride it for you."],
+  s2:"Local ride guide",p2:"₹250/hr",s2d:"Ride with a local who knows the city, the beaches, ECR and the best filter coffee stops.",
+  l2:["₹250 per hour, petrol included up to 15 km per hour","Half-day (4 hours): ₹900, petrol included up to 40 km","Full-day (8 hours): ₹1,600, petrol included up to 80 km","Extra distance beyond that: ₹10 per km","Rides on my own bike, helmet for you included"],
+  wa:"Book on WhatsApp",call:"Call SK",ig:"Follow on Instagram",back:"Back to payment",
+  msg:"Hi SK, I rode with you (Casper Rides with SK) and want to know more about your services."},
+ ta:{cap:"உங்கள் ரைடர்: ",sub:"சவாரிக்கு பணம் செலுத்துங்கள்: உங்கள் Rapido சவாரியில் காட்டிய கட்டணத்தை உள்ளிட்டு, எந்த UPI ஆப் மூலமும் செலுத்தலாம்.",fare:"கட்டணம் ₹",payBtn:"UPI மூலம் செலுத்துங்கள்",paid:"செலுத்திவிட்டேன்",
+  paidNote:"உங்கள் பணம் நேரடியாக SK-க்கு செல்லும். பணம் செலுத்திய பிறகு “செலுத்திவிட்டேன்” என்பதை தட்டி SK-ன் மற்ற சேவைகளைப் பாருங்கள்.",skip:"சேவைகளை மட்டும் பார்க்க",
+  thanks:"நன்றி, பாதுகாப்பான பயணம்!",thanksSub:"SK சென்னையிலும் சுற்றுப்புறங்களிலும் இந்த சேவைகளையும் வழங்குகிறார்.",
+  s1:"இருசக்கர வாகன ஆக்டிங் டிரைவர்",p1:"₹250 முதல்",s1d:"சோர்வாக இருக்கிறீர்களா அல்லது ஓட்ட முடியவில்லையா? உங்கள் பைக் அல்லது ஸ்கூட்டரை நான் பாதுகாப்பாக வீடு வரை ஓட்டி வருகிறேன்.",
+  l1:["முதல் 5 கி.மீ-க்கு குறைந்தபட்சம் ₹250, பிறகு கூடுதல் ஒவ்வொரு கி.மீ-க்கும் ₹20","இரவு பயணம் (இரவு 10 முதல் காலை 6 வரை): 25% கூடுதல்","காத்திருப்பு: முதல் 15 நிமிடம் இலவசம், பிறகு மணிக்கு ₹100","நீண்ட தூரப் பயணம்: திரும்பும் கட்டணம் சிறிதளவு, பயணத்திற்கு முன் தெரிவிக்கப்படும்","பைக்கும் பெட்ரோலும் உங்களுடையது. நான் ஓட்டுவது மட்டுமே."],
+  s2:"உள்ளூர் சவாரி வழிகாட்டி",p2:"₹250/மணி",s2d:"சென்னை, கடற்கரைகள், ECR, சிறந்த ஃபில்டர் காபி கடைகள் தெரிந்த உள்ளூர் நபருடன் பயணம் செய்யுங்கள்.",
+  l2:["மணிக்கு ₹250, பெட்ரோல் மணிக்கு 15 கி.மீ வரை சேர்த்து","அரை நாள் (4 மணி): ₹900, பெட்ரோல் 40 கி.மீ வரை சேர்த்து","முழு நாள் (8 மணி): ₹1,600, பெட்ரோல் 80 கி.மீ வரை சேர்த்து","அதற்கு மேல் ஒவ்வொரு கி.மீ-க்கும் ₹10","என் சொந்த பைக்கில் பயணம், உங்களுக்கு ஹெல்மெட் உண்டு"],
+  wa:"WhatsApp-ல் புக் செய்யுங்கள்",call:"SK-ஐ அழைக்க",ig:"Instagram-ல் பின்தொடருங்கள்",back:"பணம் செலுத்த திரும்ப",
+  msg:"வணக்கம் SK, நான் உங்களுடன் பயணம் செய்தேன் (Casper Rides with SK). உங்கள் சேவைகள் பற்றி தெரிந்துகொள்ள விரும்புகிறேன்."}
+};
+var $ = function(id){return document.getElementById(id)};
+var lang = "en";
+function setLang(l){
+  lang = l; var d = T[l];
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-t]").forEach(function(e){e.textContent = d[e.dataset.t]});
+  ["l1","l2"].forEach(function(k){
+    $(k).innerHTML = "";
+    d[k].forEach(function(t){var li = document.createElement("li"); li.textContent = t; $(k).appendChild(li)});
+  });
+  $("who").textContent = d.cap + CFG.name;
+  $("l-en").setAttribute("aria-pressed", l === "en");
+  $("l-ta").setAttribute("aria-pressed", l === "ta");
+  $("wa").href = "https://wa.me/" + CFG.phone + "?text=" + encodeURIComponent(d.msg);
+  try{ localStorage.setItem("lang", l) }catch(e){}
+}
+function link(){
+  var a = parseFloat($("amt").value), q = "pa=" + encodeURIComponent(CFG.upi) + "&pn=" + encodeURIComponent(CFG.name) + "&cu=INR&tn=" + encodeURIComponent("Bike ride fare");
+  if (a > 0) q += "&am=" + a.toFixed(2);
+  $("upi").href = "upi://pay?" + q;
+}
+function show(t){
+  $("pay").classList.toggle("hidden", t !== "pay");
+  $("thanks").classList.toggle("hidden", t !== "thanks");
+  window.scrollTo(0, 0);
+}
+$("amt").addEventListener("input", link); link();
+$("paid").onclick = $("skip").onclick = function(){show("thanks")};
+$("back").onclick = function(){show("pay")};
+$("l-en").onclick = function(){setLang("en")};
+$("l-ta").onclick = function(){setLang("ta")};
+$("call").href = "tel:+" + CFG.phone;
+if (CFG.insta){ $("ig").href = CFG.insta; $("ig").classList.remove("hidden"); }
+var start = "en";
+try{ start = localStorage.getItem("lang") || ((navigator.language||"").toLowerCase().indexOf("ta") === 0 ? "ta" : "en") }catch(e){}
+setLang(start);
+</script>
+</body>
+</html>
